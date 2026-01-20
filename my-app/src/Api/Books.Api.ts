@@ -1,63 +1,46 @@
 import type { Book } from "../Types/Book";
 
-const STORAGE_KEY = "books_catalog";
+const API_URL = "https://crudcrud.com/api/e5f9c8d7b4a3462f9e1d3c5b7a6f8e2d/books";
 
-// Helper to get books from localStorage
-const getBooksFromStorage = (): Book[] => {
+export const getBooks = async (): Promise<Book[]> => {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
-  } catch {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error("Failed to fetch books");
+    return res.json();
+  } catch (error) {
+    console.error("Error fetching books:", error);
     return [];
   }
 };
 
-// Helper to save books to localStorage
-const saveBooksToStorage = (books: Book[]): void => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-};
+export const addBook = async (book: Omit<Book, "_id">): Promise<Book> => {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(book),
+  });
 
-// Simulate async API calls with localStorage
-export const getBooks = async (): Promise<Book[]> => {
-  await new Promise((resolve) => setTimeout(resolve, 300)); // Simulate network delay
-  return getBooksFromStorage();
-};
-
-export const addBook = async (book: Book): Promise<Book> => {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  
-  const books = getBooksFromStorage();
-  const newBook: Book = {
-    ...book,
-    _id: crypto.randomUUID(),
-  };
-  
-  books.push(newBook);
-  saveBooksToStorage(books);
-  
-  return newBook;
+  if (!res.ok) throw new Error("Failed to add book");
+  return res.json();
 };
 
 export const updateBook = async (
   id: string,
-  book: Book
+  book: Partial<Omit<Book, "_id">>
 ): Promise<void> => {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  
-  const books = getBooksFromStorage();
-  const index = books.findIndex((b) => b._id === id);
-  
-  if (index === -1) throw new Error("Book not found");
-  
-  books[index] = { ...books[index], ...book };
-  saveBooksToStorage(books);
+  const res = await fetch(`${API_URL}/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(book),
+  });
+
+  if (!res.ok) throw new Error("Failed to update book");
 };
 
 export const deleteBook = async (id: string): Promise<void> => {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  
-  const books = getBooksFromStorage();
-  const filtered = books.filter((b) => b._id !== id);
-  
-  saveBooksToStorage(filtered);
+  const res = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!res.ok) throw new Error("Failed to delete book");
 };
