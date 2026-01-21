@@ -1,6 +1,6 @@
 import type { Book } from "../Types/Book";
 
-const API_URL = "https://crudcrud.com/api/e5f9c8d7b4a3462f9e1d3c5b7a6f8e2d/books";
+const API_URL = "https://crudcrud.com/api/7b17b9efa9b14170a77c0ed94c7b0c84/books";
 
 export const getBooks = async (): Promise<Book[]> => {
   try {

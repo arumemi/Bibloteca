@@ -141,8 +141,8 @@ export default function App() {
   // ---------------- SEARCH ----------------
   const filteredBooks = books.filter(
     (b) =>
-      b.title.toLowerCase().includes(search.toLowerCase()) ||
-      b.author.toLowerCase().includes(search.toLowerCase())
+      b.title?.toLowerCase().includes(search.toLowerCase()) ||
+      b.author?.toLowerCase().includes(search.toLowerCase())
   );
 
   // ---------------- UI ----------------
